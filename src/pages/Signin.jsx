@@ -1,5 +1,5 @@
 import react, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import GoogleButton from "../component/buttons/GoogleButton";
 import MicrosoftButton from "../component/buttons/MicrosoftButton";
@@ -9,14 +9,20 @@ const Signin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
-
+  const navigate = useNavigate();
   const loginUser = async () => {
     const response = await axios.post("http://localhost:8000/api/auth/login", {
       email: email,
       password: password,
     });
-
-    setMessage(response.data.message);
+    console.log(response.data);
+    if (response.data.success) {
+      const token = response.data.token;
+      localStorage.setItem("authToken", token);
+      navigate("/feed");
+    } else {
+      setMessage(response.data.message);
+    }
   };
 
   return (
@@ -89,20 +95,17 @@ const Signin = () => {
 
             <span className="text-[15px] text-gray-800">Keep me signed in</span>
           </div>
-
-          <Link
-            to="/feed"
+          {message && (
+            <p className="text-center text-red-600 mt-3">{message}</p>
+          )}
+          <button
             onClick={loginUser}
             className="flex items-center justify-center w-full h-[43px] bg-blue-600 hover:bg-blue-700
           text-white rounded-full font-semibold text-[14px]
            mt-4"
           >
             Sign in
-          </Link>
-
-          {message && (
-            <p className="text-center text-blue-600 mt-3">{message}</p>
-          )}
+          </button>
         </div>
       </section>
     </>

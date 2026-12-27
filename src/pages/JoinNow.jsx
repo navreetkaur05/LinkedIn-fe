@@ -4,12 +4,13 @@ import axios from "axios";
 import GoogleButton from "../component/buttons/GoogleButton";
 import MicrosoftButton from "../component/buttons/MicrosoftButton";
 import AppleButton from "../component/buttons/AppleButton";
+import { Link, useNavigate } from "react-router-dom";
 
 const JoinNow = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
-
+  const navigate = useNavigate();
   const registerUser = async () => {
     const response = await axios.post(
       "http://localhost:8000/api/auth/register",
@@ -18,8 +19,11 @@ const JoinNow = () => {
         password: password,
       },
     );
-
-    setMessage(response.data.message);
+    if (response.data.success) {
+      navigate("/signin");
+    } else {
+      setMessage(response.data.message);
+    }
   };
 
   return (
@@ -99,7 +103,7 @@ const JoinNow = () => {
               <p className="text-[15px] text-gray-700 mb-5 ml-[90px] mt-[40px]">
                 Already on LinkedIn?{" "}
                 <Link
-                  to="/profile"
+                  to="/Signin"
                   className="text-blue-600 font-medium hover:underline"
                 >
                   Sign in
